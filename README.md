@@ -10,7 +10,7 @@ Completed source for Lab 4 (STM32L552ZE, STM32CubeIDE). Every highlighted sectio
 | `Drivers/Src/adc.c` | `Drivers/Src` | **completed** (`ANALOG` mode) |
 | `Drivers/Inc/timer.h` | `Drivers/Inc` | from handout |
 | `Drivers/Src/timer.c` | `Drivers/Src` | **completed** (GPIO config) + **3 handout bugs fixed** |
-| `Drivers/Inc/mcu.h` | `Drivers/Inc` | adds `FPU_Enable()` (compare with your copy) |
+| `Drivers/Inc/mcu.h`, `display.h`, `Drivers/Src/display.c`, `Src/main.c` | same folders | your Lab 3 files with the Lab 4 changes applied |
 | `Inc/enviro.h`, `Inc/motor.h` | `Inc` | from handout |
 | `Src/enviro.c` | `Src` | **completed** (register addresses, compensation, display, FSM) |
 | `Src/motor.c` | `Src` | **completed** (pins, direction, init, `rpmScalingFactor`, displays, touchpad) |
@@ -19,51 +19,30 @@ All `.c` files were cross-compiled for Cortex-M33 with hard float, using the rea
 
 ---
 
-## 1. Check these against your Lab 1–3 drivers first
+## 1. Checked against your Lab 3 repo (kev-wo/WACK-A-MOLE-clock)
 
-I didn't have your `gpio.h`, `touchpad.h` or `display.h`. Calls the handout itself uses are definitely right. The others are my best guess, so compare them with your headers. If a name is different, it's a one-word change.
+I read your Lab 3 `gpio.h`, `touchpad.h`, `display.h`, `systick.h` and `main.c` and fixed every mismatch. All Lab 3 and Lab 4 `.c` files then cross-compiled together (Cortex-M33, hard float, `-Wall`) with no errors or warnings.
 
-| Used in | Name I used | Status |
+| What I had guessed | What your Lab 3 code actually has | Fix applied |
 |---|---|---|
-| all | `GPIO_Enable(pin)`, `GPIO_Mode(pin, …)`, `GPIO_Output(pin, LOW/HIGH)` | ✅ used by the handout itself |
-| `spi.c`, `timer.c` | `GPIO_AltFunc(pin, af)` | ⚠️ copy whatever your `i2c.c` uses to set the AF number |
-| `spi.c`, `timer.c`, `adc.c`, `motor.c` | mode names `INPUT`, `OUTPUT`, `ALT_FUNC`, `ANALOG` | ⚠️ match your `GPIO_Mode` enum |
-| `motor.c` | `GPIO_Callback(EncA, CallbackEncA, RISE)` | ⚠️ match your GPIO interrupt-callback function and its rising-edge constant |
-| `motor.c` | `KEY_CW '1'` … `KEY_CLEAR '0'` (block at top of file) | ⚠️ set to whatever `TouchInput()` returns (`'1'` vs `1`) |
-| `enviro.c`, `motor.c` | `DisplayPrint(PAGE, line, fmt, …)`, `ENVIRO`, `MOTOR` | ✅ from handout |
+| `ALT_FUNC` | `ALTFUNC` | `spi.c`, `timer.c` |
+| `#include "sysclk.h"` | `systick.h` (no `sysclk.h` exists) | `motor.c`, `timer.c` |
+| Touchpad keys as `'1'`...`'0'` | `TouchInput()` returns the `Press_t` enum `N0`...`N9` | `KEY_*` defines in `motor.c` |
+| `GPIO_AltFunc`, `GPIO_Callback(pin, fn, RISE)` | correct as is | none |
+| `timer.h` declares `FALL`/`RISE` | clashes with `PinEdge_t` in your `gpio.h` (redefinition error) | removed from `TimerSelect_t` (nothing used them) |
 
-## 2. Integration steps (files I didn't have)
+## 2. Integration
 
-**`display.h`**: add the two pages and bump the page count:
+Ready-made versions of the files from your Lab 3 project, with the Lab 4 changes already applied, are in this repo:
 
-```c
-enum { /* ...your existing pages..., */ ENVIRO, MOTOR, PAGES };   // or increase your PAGES constant
-```
+| File | Change |
+|---|---|
+| `Drivers/Inc/display.h` | `ENVIRO=4`, `MOTOR=5` added to `Page_t`, `PAGES` is now 6 |
+| `Drivers/Src/display.c` | `dispColor[]` gets a 6th colour (BLUE) for the Motor page |
+| `Src/main.c` | `spi.h`, `enviro.h`, `motor.h` included; `Init_Enviro()`, `Init_Motor()`, `Task_Enviro()`, `Task_Motor()` added; `ServiceSPIRequests()` right after `ServiceI2CRequests()` |
+| `Drivers/Inc/mcu.h` | your Lab 3 `mcu.h` plus `FPU_Enable()` |
 
-In `display.c`, add a backlight colour for each new page in `dispColor[]`.
-
-**`main.c`**:
-
-```c
-#include "spi.h"
-#include "enviro.h"
-#include "motor.h"
-...
-    Init_Enviro();
-    Init_Motor();
-...
-    while (1) {
-        // Housekeeping
-        ServiceI2CRequests();
-        ServiceSPIRequests();     // immediately after the I2C equivalent
-        ...
-        Task_Enviro();
-        Task_Motor();
-        WaitForSysTick();
-    }
-```
-
-**Project settings**: go to *Properties → C/C++ Build → Settings → MCU/MPU Settings* and tick **Use float with printf from newlib-nano**. Without it, `%f`/`%g` print nothing.
+Copy the files into the same folders of `CEG3136_Lab4`, overwriting the Lab 3 copies. **Project settings**: *Properties -> C/C++ Build -> Settings -> MCU/MPU Settings*, tick **Use float with printf from newlib-nano**.
 
 ---
 

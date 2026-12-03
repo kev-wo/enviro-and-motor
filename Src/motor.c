@@ -11,7 +11,7 @@
 #include "gpio.h"
 #include "timer.h"
 #include "adc.h"
-#include "sysclk.h"
+#include "systick.h"
 #include "touchpad.h"
 
 // GPIO pins
@@ -45,18 +45,17 @@ static const TimerIO_t Motor = {TIM1, 1, {GPIOE, 9}, 1};  // Timer1 Chan1 -> PE9
 static enum { CW=0, CCW=1 } direction = CCW;     // Clockwise or counter-clockwise
 static enum { OL=0, CL=1, CLT=2 } loopMode = OL; // Open/closed loop (w/ tuning)
 
-// Touchpad key codes returned by TouchInput()
-// NOTE: match these to the values your touchpad.h driver returns
-#define KEY_CW      '1'   // Pad 1: clockwise
-#define KEY_KP_UP   '2'   // Pad 2: Kp up
-#define KEY_KI_UP   '3'   // Pad 3: Ki up
-#define KEY_CCW     '4'   // Pad 4: counter-clockwise
-#define KEY_KP_DOWN '5'   // Pad 5: Kp down
-#define KEY_KI_DOWN '6'   // Pad 6: Ki down
-#define KEY_OL      '7'   // Pad 7: open loop
-#define KEY_CL      '8'   // Pad 8: closed loop
-#define KEY_CLT     '9'   // Pad 9: closed loop tuning
-#define KEY_CLEAR   '0'   // Pad 0: Kp <- 0, Ki <- 0
+// Touchpad key codes returned by TouchInput() (Press_t enum from touchpad.h)
+#define KEY_CW      N1   // Pad 1: clockwise
+#define KEY_KP_UP   N2   // Pad 2: Kp up
+#define KEY_KI_UP   N3   // Pad 3: Ki up
+#define KEY_CCW     N4   // Pad 4: counter-clockwise
+#define KEY_KP_DOWN N5   // Pad 5: Kp down
+#define KEY_KI_DOWN N6   // Pad 6: Ki down
+#define KEY_OL      N7   // Pad 7: open loop
+#define KEY_CL      N8   // Pad 8: closed loop
+#define KEY_CLT     N9   // Pad 9: closed loop tuning
+#define KEY_CLEAR   N0   // Pad 0: Kp <- 0, Ki <- 0
 
 static float rpmScalingFactor;
 static float desiredRPM = 0;

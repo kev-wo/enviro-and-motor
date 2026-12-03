@@ -59,9 +59,9 @@ void SPI_Enable (SPI_Bus_t bus) {
     GPIO_AltFunc(bus.pinMOSI, af);
 
     // Alternate function mode (SCLK, MISO, MOSI only)
-    GPIO_Mode(bus.pinSCLK, ALT_FUNC);
-    GPIO_Mode(bus.pinMISO, ALT_FUNC);
-    GPIO_Mode(bus.pinMOSI, ALT_FUNC);
+    GPIO_Mode(bus.pinSCLK, ALTFUNC);
+    GPIO_Mode(bus.pinMISO, ALTFUNC);
+    GPIO_Mode(bus.pinMOSI, ALTFUNC);
 
     // NSS pin: GP output, HIGH state (inactive)
     // Drive HIGH first so CSB never glitches LOW when the pin becomes an output

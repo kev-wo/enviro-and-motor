@@ -7,7 +7,7 @@
 #include <stdbool.h>
 
 #include "gpio.h"
-#include "sysclk.h"
+#include "systick.h"
 
 // --------------------------------------------------------
 // Initialization
@@ -49,7 +49,7 @@ void TimerEnable (TimerIO_t timer) {
     // (same pattern as the SPI/I2C drivers: clock -> AF number -> AF mode)
     GPIO_Enable(timer.pin);
     GPIO_AltFunc(timer.pin, timer.af);
-    GPIO_Mode(timer.pin, ALT_FUNC);
+    GPIO_Mode(timer.pin, ALTFUNC);
 }
 
 // Set periods for the 3 cascaded counters

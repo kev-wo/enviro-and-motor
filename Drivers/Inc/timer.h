@@ -14,7 +14,7 @@ typedef struct {
 } TimerIO_t;
 
 typedef enum {INCAP=0,                      OUTCMP=1} TimerMode_t;
-typedef enum {FALL=0, RISE=1, PRI=0, SEC=2, TOG=0, PWM1=1, PWM2=2} TimerSelect_t;
+typedef enum {PRI=0, SEC=2, TOG=0, PWM1=1, PWM2=2} TimerSelect_t;
 typedef enum {UP=0, CC1=1, CC2=2, CC3=3, CC4=4} TimerFlag_t;
 
 void TimerEnable(TimerIO_t timer);
