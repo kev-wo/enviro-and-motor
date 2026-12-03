@@ -6,6 +6,9 @@
 #include <math.h>
 #include <stdio.h>
 
+// Uncomment to print every keypad press on the SWV console
+// #define MOTOR_DEBUG
+
 #include "display.h"
 #include "touchpad.h"
 #include "gpio.h"
@@ -216,7 +219,12 @@ void Task_Motor (void) {
     }
 
     // Touchpad controls
-    switch (TouchInput(MOTOR)) {
+    Press_t key = TouchInput(MOTOR);
+#ifdef MOTOR_DEBUG
+    if (key != NONE)
+        printf("Motor key: %d  Np=%d Ni=%d mode=%d\n", (int)key, Np, Ni, (int)loopMode);
+#endif
+    switch (key) {
 
     // Motor direction: update and apply
     case KEY_CW:

@@ -30,7 +30,16 @@ void ADC_Enable (ADCInput_t ai) {
     ADC->CR &= ~(ADC_CR_JADSTP | ADC_CR_ADSTP);
     ADC->CR &= ~(ADC_CR_JADSTART | ADC_CR_ADSTART | ADC_CR_ADDIS);
     ADC->CR |= ADC_CR_ADVREGEN;  // Enable ADC voltage regulator
+
+    // The regulator needs ~20 us to start up before ADEN is allowed
+    // (48 MHz core: 2000 loop iterations is well over 20 us)
+    for (volatile int i = 0; i < 2000; i++) {}
+
+    ADC->ISR = ADC_ISR_ADRDY;    // Clear ready flag
     ADC->CR |= ADC_CR_ADEN;      // Enable ADC
+
+    // Wait (bounded, so a fault can never freeze the main loop) until ready
+    for (volatile int t = 0; t < 100000 && !(ADC->ISR & ADC_ISR_ADRDY); t++) {}
 }
 
 // Read ADC
@@ -38,7 +47,11 @@ uint32_t ADC_Read(ADCInput_t ai) {
     ADC_TypeDef *ADC = ai.iface;
 
     ADC->CR |= ADC_CR_ADSTART;   // Start first ADC conversion, software triggered
-    while (!(ADC->ISR & ADC_ISR_EOC)) {}  // Wait for conversion to complete
 
-    return ADC1->DR;  // Conversion result
+    // Wait for conversion to complete.  Bounded wait: if the ADC is not
+    // working, return 0 instead of freezing the whole main loop (which
+    // also runs the touchpad scan and display updates).
+    for (volatile int t = 0; t < 100000 && !(ADC->ISR & ADC_ISR_EOC); t++) {}
+
+    return ADC->DR;  // Conversion result
 }
