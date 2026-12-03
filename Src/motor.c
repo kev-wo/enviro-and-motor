@@ -196,7 +196,15 @@ void Task_Motor (void) {
             error    = errorRpm    / MAX_SPEED * (float)(PWM_ARR + 1);
             errorSum = errorRpmSum / MAX_SPEED * (float)(PWM_ARR + 1);
 
-            TimerOutput(Motor,round((Kp*error + Ki*errorSum)));
+            // PI output, limited to the valid CCR range 0..ARR+1 (0..100 % duty)
+            float u = Kp*error + Ki*errorSum;
+            float uMax = (float)(PWM_ARR + 1);
+            if (u > uMax || u < 0) {
+                // Saturated: stop integrating (anti-windup) and clamp
+                errorRpmSum -= errorRpm;
+                u = u > uMax ? uMax : 0;
+            }
+            TimerOutput(Motor, (uint16_t)round(u));
 
             if (loopMode == CLT) {
                 // Display status for Closed Loop mode /w tuning enabled
